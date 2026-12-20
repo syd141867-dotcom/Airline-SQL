@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Airline SQL step by step</title>
+<meta name="claude:search" content="Interactive walkthrough of 30 T-SQL practice questions on an airline database. Pick a question, press Next, and watch each clause light up while the tables are joined, filtered, grouped and sorted into the final result. White page with black text, blue controls and a yellow code highlight, with blue diamonds as the step bar and a browser for the sample tables. Also known as an SQL query visualizer or SQL execution-order explainer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@700&display=swap">
+<style>
+:root{color-scheme:only light;--bg:#fff;--ink:#000;--mut:#444;--line:#cfd4da;--navy:#1d5fa8;--head:#000;--pale:#f5f7f9;--gold:#1d5fa8;--cream:#e6f0fb;--red:#b3261e;--ok:#1b7a43;--okbg:#e2f4e8;--mono:"IBM Plex Mono",Consolas,monospace;--serif:"Source Serif 4",Cambria,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",Calibri,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);color:var(--head);text-wrap:balance}h1{font-size:clamp(30px,4.6vw,42px);line-height:1.1}h2{font-size:clamp(21px,2.6vw,27px);line-height:1.3}h3{font-size:19px;line-height:1.35}
+.band{padding:clamp(18px,2.4vw,32px) max(16px,calc((100vw - 1240px)/2))}
+code{font-family:var(--mono);font-size:.86em;background:var(--pale);border:1px solid var(--line);padding:0 5px;border-radius:4px;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top>p{color:var(--mut);font-style:italic;margin-top:6px}
+.seats{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:16px}
+.seats div{display:flex;flex-wrap:wrap;gap:6px}.seats b{font:700 16px var(--serif);color:var(--head);width:100%}
+.seats button{width:44px;border-radius:4px;background:var(--pale);border:2px solid var(--line);color:var(--head);font-weight:700}
+.seats button.done{border-color:var(--gold);background:var(--cream)}
+.seats button[aria-current=true]{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--gold)}
+</style>
+<header class="band top">
+<h1>Airline SQL, step by step</h1>
+<p>Pick a question and press Next. The part of the code that is running lights up, and the table changes with it.</p>
+<nav class="seats" id="seats" aria-label="Questions"></nav>
+</header>
+<style>
+.ask{background:#fff;border-block:1px solid var(--line)}
+.tag{font:600 15px var(--mono);color:var(--navy)}
+.clues{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.clues span{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:16px}
+.clues code{background:none;border:0;color:var(--navy);font-weight:600;padding:0}
+.path{display:flex;margin:0 0 20px;padding:0;list-style:none}
+.path li{flex:1;position:relative;text-align:center}
+.path li::before{content:"";position:absolute;top:21px;left:0;right:0;border-top:3px solid var(--line)}
+.path li:first-child::before{left:50%}.path li:last-child::before{right:50%}
+.path li.past::before,.path li.now::before{border-color:var(--navy)}
+.path button{position:relative;width:100%;padding:0 3px;display:grid;justify-items:center;align-content:start;gap:4px;font-size:14px;line-height:1.25}
+.path i{font-style:normal;width:44px;height:44px;display:grid;place-items:center;position:relative;font-weight:700}
+.path i::before{content:"";position:absolute;width:27px;height:27px;transform:rotate(45deg);background:var(--bg);border:2px solid var(--line)}
+.path i::after{content:attr(data-n);position:relative}
+.path .past i::before{background:var(--cream);border-color:var(--gold)}
+.path .now i::before{background:var(--navy);border-color:var(--navy);width:31px;height:31px}.path .now i{color:#fff}
+.path .now span{font-weight:700;color:var(--head)}
+.work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.side{position:sticky;top:14px}
+pre{margin:0;background:var(--pale);border:1px solid var(--line);border-radius:6px;padding:12px 0;overflow-x:auto;font:14px/1.75 var(--mono)}
+pre div{padding:0 14px;min-width:max-content}
+pre .on{background:#ffec99;font-weight:600}
+.say{margin-top:14px}.say p{margin-top:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ctl button{border:2px solid var(--line);border-radius:6px;padding:4px 16px;font-weight:600}
+.ctl .go{background:var(--navy);border-color:#23758a;color:#fff;flex:1}
+.ctl button:disabled{opacity:.45;cursor:default}
+.views{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.view{flex:1 1 auto;max-width:100%}
+.cap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:700;color:var(--ink);margin-bottom:5px}
+.cap small{font-weight:400;color:var(--mut);font-size:15px;white-space:nowrap}
+table{border-collapse:collapse;text-align:left;font-size:15px;width:100%}
+th,td{padding:4px 10px;border:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-weight:700;color:var(--head);background:#eceff2;border-color:#b9c0c8}
+th.s2{background:#e2f4e8}th.s3{background:#f0e9fa}
+th.pk{text-decoration:underline;text-underline-offset:3px}
+td.hl,th.hl{background:var(--cream)}td.hl{font-weight:600}th.hl{box-shadow:inset 0 -3px var(--gold)}
+tr.keep td:first-child::before{content:"✓ ";color:var(--ok);font-weight:700}
+tr.drop td{color:var(--mut);background:none;font-weight:400;text-decoration:line-through}
+tr.drop td:first-child::before{content:"✕";color:var(--red);display:inline-block;margin-right:5px}
+tr.hit td{background:var(--okbg);font-weight:600}
+tr.ng td{border-top:3px solid var(--head)}
+tr.g1 td:not(.hl){background:var(--pale)}
+.nul{font:600 13px var(--mono);color:var(--navy)}
+.num{background:var(--cream);border:2px solid var(--gold);border-radius:6px;padding:12px 18px;text-align:center;flex:0 1 220px}
+.num b{display:block;font:700 34px/1.2 var(--serif);color:var(--head)}
+.fin .scroll{outline:3px solid var(--ok);outline-offset:-1px}.fin .cap>span{color:var(--ok)}
+.trap{margin-top:20px;background:#fff6d6;border:1px solid #e0c766;border-radius:6px;padding:12px 16px;max-width:85ch}.trap b{font-family:var(--serif)}
+.all .one{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px;padding:22px 0;border-top:1px solid var(--line)}
+@media(max-width:900px){.work,.all .one{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:560px){.path span{display:none}.path{margin-bottom:8px}th,td{padding:4px 7px;font-size:14px}}
+</style>
+<main>
+<section class="band ask" id="ask"></section>
+<section class="band" id="stage" aria-live="polite"></section>
+</main>
+<style>
+.data{background:#fff;border-top:1px solid var(--line)}.data>p{max-width:75ch;margin-top:6px}.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.tabs button{border:2px solid var(--line);background:var(--bg);border-radius:6px;padding:2px 12px;font-weight:700;font-size:15px;color:var(--ink)}
+.tabs [aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+#tbl{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:14px}
+</style>
+<section class="band data">
+<h2>The sample data behind the steps</h2>
+<p>These rows are made up to match the expected results on your sheet (all except Q5, explained there), because the original setup script was not attached. The SQL is the sheet's own, but the names and numbers in your database may differ.</p>
+<div class="tabs" id="tabs"></div><div id="tbl"></div>
+</section>
+<script>
+{
+// ---------- sample data ----------
+const mk=(c,rows)=>rows.map(r=>Object.fromEntries(c.split(',').map((k,i)=>[k,r[i]])));
+const D={
+AIRLINE:mk('AirlineID,Name,Address,ContactPerson',[[1,'Lotus Airlines','Cairo','Samir Adel'],[2,'Nile Wings','Giza','Mona Saleh'],[3,'Delta Sky','Alexandria','Karim Nabil'],[4,'Red Sea Air','Hurghada','Dina Fouad'],[5,'Blue Horizon','Luxor','Tarek Aziz']]),
+AIRLINE_PHONE:mk('AirlineID,Phone',[[1,'0225550101'],[1,'0225550102'],[2,'0235550103'],[3,'0355550104'],[4,'0655550105'],[5,'0955550106']]),
+EMPLOYEE:mk('EmployeeID,Name,Address,BirthDay,BirthMonth,BirthYear,Gender,Position,AirlineID',[[1,'Ahmed Samy','Cairo',12,3,1980,'M','Engineer',1],[2,'Sara Hassan','Giza',5,7,1990,'F','Accountant',1],[3,'Omar Khaled','Cairo',20,11,1985,'M','Sales Agent',1],[4,'Nadia Kamal','Cairo',1,2,1968,'F','Manager',1],[5,'Youssef Ali','Giza',30,9,1992,'M','Engineer',1],[6,'Mariam Adel','Giza',14,4,1988,'F','Accountant',2],[7,'Hassan Fathy','Cairo',9,12,1975,'M','Manager',2],[8,'Laila Mostafa','Giza',22,6,1995,'F','Sales Agent',2],[9,'Khaled Nour','Alexandria',3,1,1983,'M','Engineer',3],[10,'Heba Samir','Alexandria',17,8,1991,'F','Accountant',3],[11,'Amr Zaki','Alexandria',25,5,1979,'M','Manager',3],[12,'Rana Tarek','Hurghada',8,10,1993,'F','Sales Agent',4],[13,'Mostafa Emad','Hurghada',11,3,1987,'M','Engineer',4],[14,'Salma Ashraf','Hurghada',28,2,1994,'F','Accountant',4]]),
+EMPLOYEE_QUALIFICATION:mk('EmployeeID,Qualification',[[1,'BSc Engineering'],[2,'BSc Accounting'],[3,'First Aid'],[3,'English C1'],[7,'MBA'],[12,'First Aid']]),
+TRANSACTION:mk('TransactionID,Date,Description,Amount,AirlineID',[[1,'2025-01-05','Ticket sales - January',90000,1],[2,'2025-01-12','Aircraft maintenance',75000,1],[3,'2025-02-03','Ticket sales - February',50000,1],[4,'2025-01-20','Group ticket sale',120000,2],[5,'2025-02-10','Fuel purchase',60000,2],[6,'2025-01-25','Online ticket sales',45000,3],[7,'2025-02-15','Engine maintenance',200000,3],[8,'2025-02-20','Ticket sales',30000,4]]),
+AIRCRAFT:mk('AircraftID,Capacity,Model,AirlineID',[[1,350,'Boeing 777-300',1],[2,290,'Boeing 787-9',1],[3,160,'Boeing 737-800',1],[4,350,'Airbus A350-900',2],[5,180,'Airbus A320',2],[6,180,'Airbus A320',2],[7,160,'Boeing 737-800',3],[8,100,'Embraer E190',3],[9,70,'ATR 72',4]]),
+CREW:mk('AircraftID,MajorPilot,AssistantPilot,Hostess1,Hostess2',[[1,'Adel Mansour','Fady Wagdy','Noha Sayed','Aya Magdy'],[2,'Wael Ragab','Sherif Hany','Reem Essam','Hana Nabil'],[3,'Magdy Salem','Ali Hamed','Nour Gamal','Farah Amin'],[4,'Ihab Lotfy','Ziad Sameh','Malak Reda','Jana Atef'],[5,'Hossam Badr','Bassem Aly','Mai Shawky','Yara Said'],[7,'Ashraf Galal','Nader Samy','Doaa Helmy','Rania Fekry'],[8,'Tamer Sobhy','Islam Rady','Habiba Nagy','Logy Hesham']]),
+ROUTE:mk('RouteID,Origin,Destination,Distance,Classification',[[1,'Cairo','Luxor',510,'Domestic'],[2,'Luxor','Cairo',510,'Domestic'],[3,'Cairo','Sharm El Sheikh',380,'Domestic'],[4,'Cairo','Hurghada',400,'Domestic'],[5,'Cairo','Dubai',2420,'International'],[6,'Dubai','Cairo',2420,'International'],[7,'Cairo','London',3510,'International'],[8,'London','Cairo',3510,'International'],[9,'Cairo','New York',9000,'International'],[10,'Alexandria','Riyadh',1650,'International'],[11,'Hurghada','Istanbul',1600,'International']]),
+TRIP:mk('AircraftID,RouteID,DepartureDateTime,ArrivalDateTime,NumPassengers,PricePerPassenger',[[1,9,'2025-03-01 09:00','2025-03-01 20:30',320,18000],[1,7,'2025-03-05 08:00','2025-03-05 13:00',310,10000],[2,8,'2025-03-06 15:00','2025-03-06 20:00',270,9800],[2,5,'2025-03-09 10:00','2025-03-09 13:30',240,7000],[3,11,'2025-03-03 11:00','2025-03-03 13:30',150,4500],[3,1,'2025-03-04 07:00','2025-03-04 08:00',155,1500],[4,9,'2025-03-10 09:00',null,310,15000],[4,6,'2025-03-02 18:00','2025-03-02 21:45',285,6500],[5,5,'2025-03-04 12:00','2025-03-04 15:30',165,6000],[5,3,'2025-03-07 06:30','2025-03-07 07:30',170,1200],[7,10,'2025-03-05 16:00','2025-03-05 18:30',140,4200],[7,1,'2025-03-08 09:00','2025-03-08 10:00',150,1600],[8,2,'2025-03-02 13:00','2025-03-02 14:00',90,1400],[8,4,'2025-03-10 17:00',null,95,1100],[9,3,'2025-03-01 07:00','2025-03-01 08:10',60,1000],[9,3,'2025-03-06 07:00','2025-03-06 08:10',65,1300]])
+};
+// ---------- small relational engine ----------
+const P=(a,t)=>D[t].map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[a+'.'+k,v])));
+const J=(L,R,l,r,left)=>L.flatMap(x=>{const m=R.filter(y=>x[l]===y[r]);return m.length?m.map(y=>({...x,...y})):left?[{...x,...Object.fromEntries(Object.keys(R[0]).map(k=>[k,null]))}]:[]});
+const mark=(rows,f)=>rows.map(r=>({...r,_c:f(r)?'keep':'drop'}));
+const by=(rows,...ks)=>[...rows].sort((a,b)=>{for(let k of ks){const d=k[0]==='-';if(d)k=k.slice(1);const c=a[k]<b[k]?-1:a[k]>b[k]?1:0;if(c)return d?-c:c}return 0});
+const G=(rows,k)=>{const m=new Map();rows.forEach(r=>m.has(r[k])?m.get(r[k]).push(r):m.set(r[k],[r]));return[...m.values()]};
+const gr=(rows,k)=>G(rows,k).flatMap((g,i)=>g.map((r,j)=>({...r,_g:i%2,_n:j===0&&i>0})));
+const sum=(g,k)=>g.reduce((s,r)=>s+r[k],0),avg=(g,k)=>sum(g,k)/g.length,d2=x=>x.toFixed(2);
+const V=(name,cols,rows,hl='')=>({name,cols:cols.split(','),rows,hl:hl.split(',')});
+const N=(name,num)=>({name,num});
+const F=(cols,rows)=>({...V('Final result',cols,rows),fin:1});
+const S=(on,t,x,...v)=>({on,t,x,v});
+const base=n=>D[n];
+const ra=by.bind(null);
+const TR=()=>J(P('t','TRIP'),P('r','ROUTE'),'t.RouteID','r.RouteID');
+const AA=()=>J(P('ac','AIRCRAFT'),P('a','AIRLINE'),'ac.AirlineID','a.AirlineID');
+const TA=()=>J(P('t','TRIP'),P('ac','AIRCRAFT'),'t.AircraftID','ac.AircraftID');
+const ren=(rows,m)=>rows.map(r=>Object.fromEntries(Object.entries(m).map(([k,f])=>[k,typeof f==='function'?f(r):r[f]])));
+const AC='AircraftID,Capacity,Model,AirlineID',RT='RouteID,Origin,Destination,Distance,Classification',AL='AirlineID,Name',TP='AircraftID,RouteID,NumPassengers,PricePerPassenger';
+// ---------- questions ----------
+const Q=[
+{p:1,tag:'CONCAT + CASE',q:'For international routes only, show the route in one column, such as Cairo - Dubai, and a label: ‘Medium’ for under 4,000 km, otherwise ‘Long’.',
+sql:`SELECT  CONCAT(Origin, N' - ', Destination) AS Route_Name,
+        CASE WHEN Distance < 4000 THEN 'Medium'
+             ELSE 'Long' END AS Route_Length
+FROM dbo.ROUTE
+WHERE Classification = 'International';`,
+clue:[["international only",'WHERE'],["in one column",'CONCAT'],["a label from a condition",'CASE WHEN']],
+st(){const r=base('ROUTE'),w=r.filter(x=>x.Classification==='International'),c=w.map(x=>({...x,Route_Name:x.Origin+' - '+x.Destination})),e=c.map(x=>({...x,Route_Length:x.Distance<4000?'Medium':'Long'}));return[
+S([4],'FROM',"Everything we need (both cities, distance, type) is already in `ROUTE`, so no JOIN is needed.",V('ROUTE',RT,r)),
+S([5],'WHERE',"Go row by row and ask: is the type International? Rows that answer no are removed. 7 of 11 stay.",V("ROUTE after the filter",RT,mark(r,x=>x.Classification==='International'),'Classification')),
+S([1],'CONCAT',"Glue `Origin`, a dash and `Destination` into one text called `Route_Name`.",V("The new column",'Origin,Destination,Distance,Route_Name',c,'Route_Name')),
+S([2,3],'CASE',"For each row: is the distance under 4000? Then Medium, otherwise Long. Only New York (9000) becomes Long.",V("The label",'Route_Name,Distance,Route_Length',e,'Distance,Route_Length')),
+S([1,2,3],'SELECT',"Show only the two requested columns: 7 rows, 1 of them Long.",F('Route_Name,Route_Length',e))]},
+trap:"`CASE` must close with `END`. A route of exactly 4000 km would be Long, because the test is `<`, not `<=`."},
+{p:1,tag:'CREATE VIEW',q:'Create v_RouteInfo that shows RouteID, Origin, Destination and Distance. Then use it to show the routes that start from Cairo.',
+sql:`CREATE OR ALTER VIEW dbo.v_RouteInfo
+AS
+SELECT RouteID, Origin, Destination, Distance
+FROM dbo.ROUTE;
+GO
+SELECT * FROM dbo.v_RouteInfo
+WHERE Origin = N'Cairo';`,
+clue:[["create a view",'CREATE VIEW ... AS'],["use it",'SELECT * FROM v_RouteInfo'],["start from Cairo",'WHERE Origin']],
+st(){const r=base('ROUTE'),c='RouteID,Origin,Destination,Distance';return[
+S([3,4],'SELECT',"Always write the SELECT alone first and check it. We take 4 columns and leave out `Classification`.",V('ROUTE',RT,r,c)),
+S([1,2],'CREATE VIEW',"Save that SELECT under a name. A view does not store a copy of the data. It stores the query and runs it each time you use it.",V('v_RouteInfo',c,r)),
+S([5],'GO',"`CREATE VIEW` must be alone in its batch. `GO` ends the batch before we use the view.",V('v_RouteInfo',c,r)),
+S([6,7],'WHERE',"Use the view like a normal table, and keep the rows whose `Origin` is Cairo.",V('v_RouteInfo',c,mark(r,x=>x.Origin==='Cairo'),'Origin')),
+S([6,7],"Result","6 routes start from Cairo.",F(c,r.filter(x=>x.Origin==='Cairo')))]},
+trap:"Without `GO` you get an error, because SQL Server reads the second SELECT as part of the view."},
+{p:1,tag:'LEFT JOIN + CASE',q:'Show every aircraft with its major pilot. If it has no crew, show ‘No crew’.',
+sql:`SELECT  ac.AircraftID, ac.Model,
+        CASE WHEN cr.AircraftID IS NULL THEN N'No crew'
+             ELSE cr.MajorPilot END AS Major_Pilot
+FROM dbo.AIRCRAFT ac
+LEFT JOIN dbo.CREW cr ON cr.AircraftID = ac.AircraftID;`,
+clue:[["every aircraft",'LEFT JOIN'],["has no crew",'IS NULL'],["show \"No crew\"",'CASE']],
+st(){const j=J(P('ac','AIRCRAFT'),P('cr','CREW'),'ac.AircraftID','cr.AircraftID',1),o=ren(j,{AircraftID:'ac.AircraftID',Model:'ac.Model',Major_Pilot:x=>x['cr.MajorPilot']??'No crew'});return[
+S([4],'FROM',"\"Every aircraft\" makes `AIRCRAFT` the main table, on the left. It has 9 aircraft, but `CREW` has only 7 rows.",V('AIRCRAFT','AircraftID,Model',base('AIRCRAFT'),'AircraftID'),V('CREW','AircraftID,MajorPilot',base('CREW'),'AircraftID')),
+S([5],'LEFT JOIN',"Match by aircraft ID. An aircraft with no crew stays in the result, and its `CREW` columns become NULL.",V("After LEFT JOIN",'ac.AircraftID,ac.Model,cr.AircraftID,cr.MajorPilot',j.map(x=>({...x,_c:x['cr.AircraftID']==null?'hit':''})),'cr.AircraftID')),
+S([2,3],'CASE',"If the ID that came from `CREW` is NULL, there is no crew, so we write No crew instead of an empty value.",V("After CASE",'AircraftID,Model,Major_Pilot',o.map(x=>({...x,_c:x.Major_Pilot==='No crew'?'hit':''})),'Major_Pilot')),
+S([1,2,3],'SELECT',"9 rows, 2 of them No crew.",F('AircraftID,Model,Major_Pilot',o))]},
+trap:"`INNER JOIN` would return only 7 rows. The two aircraft without a crew would disappear."},
+{p:1,tag:'INNER JOIN + LEFT JOIN + IS NULL',q:'Find the aircraft that have never made a trip, with the airline name.',
+sql:`SELECT ac.AircraftID, ac.Model, a.Name AS Airline_Name
+FROM dbo.AIRCRAFT ac
+INNER JOIN dbo.AIRLINE a ON a.AirlineID = ac.AirlineID
+LEFT JOIN dbo.TRIP t ON t.AircraftID = ac.AircraftID
+WHERE t.AircraftID IS NULL;`,
+clue:[["airline name",'INNER JOIN AIRLINE'],["never made a trip",'LEFT JOIN + IS NULL']],
+st(){const a=AA(),j=J(a,P('t','TRIP'),'ac.AircraftID','t.AircraftID',1),c='ac.AircraftID,ac.Model,a.Name,t.AircraftID,t.RouteID';return[
+S([2,3],'INNER JOIN',"Get the airline name first. Every aircraft has an airline, so `INNER JOIN` loses nothing.",V('AIRCRAFT + AIRLINE','ac.AircraftID,ac.Model,a.AirlineID,a.Name',a)),
+S([4],'LEFT JOIN',"Now match the trips. An aircraft with two trips appears twice. One with no trips stays, with NULL.",V("After LEFT JOIN",c,j.map(x=>({...x,_c:x['t.AircraftID']==null?'hit':''})),'t.AircraftID')),
+S([5],'WHERE',"Keep only the rows with NULL, meaning no trip was found for them.",V("After the filter",c,mark(j,x=>x['t.AircraftID']==null),'t.AircraftID')),
+S([1],'SELECT',"Only one aircraft has never flown.",F('AircraftID,Model,Airline_Name',ren(j.filter(x=>x['t.AircraftID']==null),{AircraftID:'ac.AircraftID',Model:'ac.Model',Airline_Name:'a.Name'})))]},
+trap:"Write `IS NULL`, not `= NULL`. Comparing with NULL using `=` is never true, so it returns no rows."},
+{p:1,tag:'LEFT JOIN + GROUP BY',q:'Show every airline with its number of employees, from most to fewest. Airlines without employees must show 0.',
+sql:`SELECT a.Name, COUNT(e.EmployeeID) AS Employees_Count
+FROM dbo.AIRLINE a
+LEFT JOIN dbo.EMPLOYEE e ON e.AirlineID = a.AirlineID
+GROUP BY a.AirlineID, a.Name
+ORDER BY Employees_Count DESC;`,
+clue:[["every airline",'LEFT JOIN'],["number of",'COUNT(e.EmployeeID)'],["for each airline",'GROUP BY'],["most to fewest",'ORDER BY DESC']],
+st(){const j=J(P('a','AIRLINE'),P('e','EMPLOYEE'),'a.AirlineID','e.AirlineID',1),g=G(j,'a.AirlineID').map(x=>({Name:x[0]['a.Name'],Employees_Count:x.filter(y=>y['e.EmployeeID']!=null).length,'COUNT(*)':x.length}));return[
+S([2,3],'LEFT JOIN',"Each airline is placed beside its employees. Blue Horizon has none, so it stays as one row with NULL.",V('AIRLINE + EMPLOYEE','a.AirlineID,a.Name,e.EmployeeID,e.Name',j.map(x=>({...x,_c:x['e.EmployeeID']==null?'hit':''})),'e.EmployeeID')),
+S([4],'GROUP BY',"Put each airline's rows into one group. The thick line separates the groups.",V("The groups",'a.AirlineID,a.Name,e.EmployeeID,e.Name',gr(j,'a.AirlineID'),'a.AirlineID')),
+S([1],'COUNT',"`COUNT(e.EmployeeID)` counts values that are not NULL, so it correctly gives 0. Compare it with `COUNT(*)`, which counts the row itself.",V("The two counts compared",'Name,Employees_Count,COUNT(*)',g.map(x=>({...x,_c:x.Employees_Count?'':'hit'})),'Employees_Count')),
+S([5],'ORDER BY',"Sort from largest to smallest.",F('Name,Employees_Count',by(g,'-Employees_Count')))]},
+trap:"The sheet's numbers disagree. Q5 lists 5, 3, 3, 1, 0 (total 12), but Q23 and Q26 say there are 14 employees, all joined to airlines. This page uses 14 employees, so the result here is 5, 3, 3, 3, 0. Run the query on your own database to see the real counts."},
+{p:1,tag:'GROUP BY + aggregates + HAVING',q:'For each route with more than one trip, show the origin, destination, number of trips, and average and highest price.',
+sql:`SELECT  r.Origin, r.Destination, COUNT(*) AS Trips_Count,
+        CAST(AVG(t.PricePerPassenger) AS DECIMAL(10,2)) AS Avg_Price,
+        MAX(t.PricePerPassenger) AS Highest_Price
+FROM dbo.ROUTE r
+INNER JOIN dbo.TRIP t ON t.RouteID = r.RouteID
+GROUP BY r.RouteID, r.Origin, r.Destination
+HAVING COUNT(*) > 1;`,
+clue:[["for each route",'GROUP BY'],["more than one trip",'HAVING COUNT(*) > 1'],["average / highest",'AVG / MAX']],
+st(){const j=by(TR(),'r.RouteID'),c='r.RouteID,r.Origin,r.Destination,t.AircraftID,t.PricePerPassenger',g=G(j,'r.RouteID').map(x=>({RouteID:x[0]['r.RouteID'],Origin:x[0]['r.Origin'],Destination:x[0]['r.Destination'],Trips_Count:x.length,Avg_Price:d2(avg(x,'t.PricePerPassenger')),Highest_Price:Math.max(...x.map(y=>y['t.PricePerPassenger']))})),o='Origin,Destination,Trips_Count,Avg_Price,Highest_Price';return[
+S([4,5],'INNER JOIN',"The cities are in `ROUTE` and the prices are in `TRIP`, so match them by route ID. That gives 16 trips.",V('ROUTE + TRIP',c,j,'r.RouteID')),
+S([6],'GROUP BY',"Trips on the same route go into one group.",V("The groups",c,gr(j,'r.RouteID'),'r.RouteID')),
+S([1,2,3],'COUNT / AVG / MAX',"Each group becomes one row with its count, average and highest price.",V("One row per route",'RouteID,'+o,g,'Trips_Count,Avg_Price,Highest_Price')),
+S([7],'HAVING',"Filter the groups themselves. Groups with a single trip are removed.",V("After HAVING",'RouteID,'+o,mark(g,x=>x.Trips_Count>1),'Trips_Count')),
+S([1,2,3],'SELECT',"4 routes remain.",F(o,g.filter(x=>x.Trips_Count>1)))]},
+trap:"You cannot write `WHERE COUNT(*) > 1`. `WHERE` runs before grouping, when the count does not exist yet."},
+{p:1,tag:'WHERE + GROUP BY + HAVING',q:'Looking only at transactions whose description contains “ticket”, show the airlines with a total above 100,000.',
+sql:`SELECT a.Name, SUM(tr.Amount) AS Ticket_Total
+FROM dbo.AIRLINE a
+INNER JOIN dbo.[TRANSACTION] tr ON tr.AirlineID = a.AirlineID
+WHERE tr.Description LIKE N'%ticket%'
+GROUP BY a.AirlineID, a.Name
+HAVING SUM(tr.Amount) > 100000;`,
+clue:[["description contains \"ticket\"","WHERE ... LIKE '%ticket%'"],["total",'SUM'],["above 100,000",'HAVING']],
+st(){const j=by(J(P('a','AIRLINE'),P('tr','TRANSACTION'),'a.AirlineID','tr.AirlineID'),'a.AirlineID'),f=x=>/ticket/i.test(x['tr.Description']),c='a.Name,tr.Description,tr.Amount',w=j.filter(f),g=G(w,'a.Name').map(x=>({Name:x[0]['a.Name'],Ticket_Total:sum(x,'tr.Amount')}));return[
+S([2,3],'INNER JOIN',"Match each transaction to its airline name.",V('AIRLINE + TRANSACTION',c,j)),
+S([4],'WHERE',"`%` means any characters before or after. Maintenance and fuel are removed before anything is added up.",V("After the filter",c,mark(j,f),'tr.Description')),
+S([5],'GROUP BY',"Group the ticket transactions of each airline.",V("The groups",c,gr(w,'a.Name'),'a.Name')),
+S([1],'SUM',"Add up the amounts inside each group. For Lotus: 90000 + 50000 = 140000.",V("The totals",'Name,Ticket_Total',g,'Ticket_Total')),
+S([6],'HAVING',"This condition is on the total, so it belongs in `HAVING`.",V("After HAVING",'Name,Ticket_Total',mark(g,x=>x.Ticket_Total>1e5),'Ticket_Total')),
+S([1],'SELECT',"2 airlines: 140000 and 120000.",F('Name,Ticket_Total',g.filter(x=>x.Ticket_Total>1e5)))]},
+trap:"The rule: a condition on a single row goes in `WHERE`. A condition on a group (SUM, COUNT, AVG) goes in `HAVING`."},
+{p:1,tag:'Subquery with MAX',q:'Show the aircraft ID, route ID and number of passengers of the trips that carried at most 20 passengers fewer than the busiest trip.',
+sql:`SELECT AircraftID, RouteID, NumPassengers
+FROM dbo.TRIP
+WHERE NumPassengers >=
+      (SELECT MAX(NumPassengers) FROM dbo.TRIP) - 20;`,
+clue:[["the busiest trip",'(SELECT MAX(...))'],["at most 20 fewer",'>= MAX - 20']],
+st(){const t=base('TRIP'),c='AircraftID,RouteID,NumPassengers';return[
+S([4],'Subquery',"The part in brackets is calculated first: the highest number of passengers in the whole table.",V('TRIP',c,t.map(x=>({...x,_c:x.NumPassengers===320?'hit':''})),'NumPassengers'),N('MAX(NumPassengers)','320')),
+S([4],'- 20',"Subtract 20 to get the lowest number we accept.",N('320 - 20','300')),
+S([2,3],'WHERE',"The question is now simple: which trips carried 300 passengers or more?",V("TRIP after the filter",c,mark(t,x=>x.NumPassengers>=300),'NumPassengers')),
+S([1],'SELECT',"3 trips: 320, 310 and 310.",F(c,t.filter(x=>x.NumPassengers>=300)))]},
+trap:"`TOP` returns rows, not a number. `MAX` returns one number, so you can subtract from it."},
+{p:1,tag:'Subquery in WHERE + JOIN',q:'Show the origin, destination and price of the trips priced above the average of all trips.',
+sql:`SELECT r.Origin, r.Destination, t.PricePerPassenger
+FROM dbo.TRIP t
+INNER JOIN dbo.ROUTE r ON r.RouteID = t.RouteID
+WHERE t.PricePerPassenger >
+      (SELECT AVG(PricePerPassenger) FROM dbo.TRIP);`,
+clue:[["origin and destination",'JOIN ROUTE'],["average of all trips",'(SELECT AVG(...))'],["above",'WHERE >']],
+st(){const j=TR(),c='r.Origin,r.Destination,t.PricePerPassenger',f=x=>x['t.PricePerPassenger']>5631.25;return[
+S([5],'Subquery',"Find the average price of all 16 trips: 90100 ÷ 16.",N('AVG(PricePerPassenger)','5631.25'),V('TRIP',TP,base('TRIP'),'PricePerPassenger')),
+S([2,3],'INNER JOIN',"City names are in `ROUTE`, so match it by route ID.",V('TRIP + ROUTE','t.AircraftID,t.RouteID,'+c,j,'t.RouteID')),
+S([4],'WHERE',"Compare each trip's price with 5631.25.",V("After the filter",c,mark(j,f),'t.PricePerPassenger')),
+S([1],'SELECT',"7 trips are above the average.",F('Origin,Destination,PricePerPassenger',ren(j.filter(f),{Origin:'r.Origin',Destination:'r.Destination',PricePerPassenger:'t.PricePerPassenger'})))]},
+trap:"You cannot write `WHERE Price > AVG(Price)` directly. The average must be calculated in its own subquery."},
+{p:1,tag:'VIEW + JOIN',q:'Create v_TripDetails that shows the airline name (as Airline_Name), AircraftID, Model, Capacity, RouteID, Origin, Destination, Classification, DepartureDateTime, NumPassengers, PricePerPassenger and Revenue.',
+sql:`CREATE OR ALTER VIEW dbo.v_TripDetails
+AS
+SELECT  a.Name AS Airline_Name, ac.AircraftID, ac.Model, ac.Capacity,
+        r.RouteID, r.Origin, r.Destination, r.Classification,
+        t.DepartureDateTime, t.NumPassengers, t.PricePerPassenger,
+        t.NumPassengers * t.PricePerPassenger AS Revenue
+FROM dbo.TRIP t
+INNER JOIN dbo.AIRCRAFT ac ON ac.AircraftID = t.AircraftID
+INNER JOIN dbo.AIRLINE  a  ON a.AirlineID   = ac.AirlineID
+INNER JOIN dbo.ROUTE    r  ON r.RouteID     = t.RouteID;
+GO
+SELECT * FROM dbo.v_TripDetails;`,
+clue:[["create a view",'CREATE VIEW'],["data from 4 tables",'3 JOINs'],["revenue",'NumPassengers * Price']],
+st(){const a=TA(),b=J(a,P('a','AIRLINE'),'ac.AirlineID','a.AirlineID'),c=J(b,P('r','ROUTE'),'t.RouteID','r.RouteID'),o=ren(c,{Airline_Name:'a.Name',AircraftID:'ac.AircraftID',Model:'ac.Model',Capacity:'ac.Capacity',RouteID:'r.RouteID',Origin:'r.Origin',Destination:'r.Destination',Classification:'r.Classification',DepartureDateTime:'t.DepartureDateTime',NumPassengers:'t.NumPassengers',PricePerPassenger:'t.PricePerPassenger',Revenue:x=>x['t.NumPassengers']*x['t.PricePerPassenger']});return[
+S([7],'FROM TRIP',"Start from `TRIP` because it sits in the middle: it leads to both the aircraft and the route. Each row here becomes one row in the result.",V('TRIP',TP,base('TRIP'),'AircraftID,RouteID')),
+S([8],'JOIN AIRCRAFT',"Use the aircraft ID to get the model and capacity, plus the airline ID we need in the next step.",V('+ AIRCRAFT','t.RouteID,t.NumPassengers,ac.AircraftID,ac.Model,ac.AirlineID',a,'ac.AirlineID')),
+S([9],'JOIN AIRLINE',"`TRIP` has no airline ID, so we reach the airline through the aircraft.",V('+ AIRLINE','t.RouteID,ac.Model,ac.AirlineID,a.Name',b,'a.Name')),
+S([10],'JOIN ROUTE',"Use the route ID to get the cities and the type. Still 16 rows.",V('+ ROUTE','a.Name,ac.Model,t.RouteID,r.Origin,r.Destination,r.Classification',c,'r.Origin,r.Destination')),
+S([6],'Revenue',"A calculated column: passengers × price. First trip: 320 × 18000 = 5760000.",V("revenue",'Airline_Name,NumPassengers,PricePerPassenger,Revenue',o,'Revenue')),
+S([1,2,3,4,5,12],'VIEW',"Save all of this as a view. After that, one short line returns everything. Scroll the table sideways to see every column.",F(Object.keys(o[0]).join(),o))]},
+trap:"Every calculated column in a view needs a name with `AS`, or the view cannot be created."},
+{p:1,tag:'EXCEPT',q:'Which destination cities are reached by international routes but never by domestic ones? Use a set operator.',
+sql:`SELECT Destination FROM dbo.ROUTE WHERE Classification = 'International'
+EXCEPT
+SELECT Destination FROM dbo.ROUTE WHERE Classification = 'Domestic';`,
+clue:[["international","first query"],["but never domestic","EXCEPT second query"]],
+st(){const r=base('ROUTE'),i=r.filter(x=>x.Classification==='International'),d=r.filter(x=>x.Classification==='Domestic'),ds=new Set(d.map(x=>x.Destination)),o=[...new Set(i.map(x=>x.Destination))].filter(x=>!ds.has(x)).sort().map(Destination=>({Destination}));return[
+S([1],"First list","Every city reached by an international route.",V("International",'Destination',i)),
+S([3],"Second list","Every city reached by a domestic route.",V("International",'Destination',i),V("Domestic",'Destination',d)),
+S([2],'EXCEPT',"Remove from the first list any city that is also in the second. Cairo is in both, so it is removed.",V("International",'Destination',mark(i,x=>!ds.has(x.Destination))),V("Domestic",'Destination',d.map(x=>({...x,_c:x.Destination==='Cairo'?'hit':''})))),
+S([1,2,3],"Result","5 cities. `EXCEPT` also removes duplicates by itself.",F('Destination',o))]},
+trap:"Order matters. Swap the two queries and you get cities reached by domestic routes but never by international ones."},
+{p:2,tag:'RANK + PARTITION BY + JOIN',q:'Show every aircraft with its airline name, model, capacity and its rank by capacity inside its airline, largest first.',
+sql:`SELECT  a.Name AS Airline_Name, ac.Model, ac.Capacity,
+        RANK() OVER (PARTITION BY ac.AirlineID
+                     ORDER BY ac.Capacity DESC) AS Capacity_Rank
+FROM dbo.AIRCRAFT ac
+INNER JOIN dbo.AIRLINE a ON a.AirlineID = ac.AirlineID
+ORDER BY a.Name, Capacity_Rank;`,
+clue:[["its rank",'RANK()'],["inside its airline",'PARTITION BY'],["largest first",'ORDER BY ... DESC']],
+st(){const j=AA(),c='a.Name,ac.Model,ac.Capacity',s=by(j,'ac.AirlineID','-ac.Capacity'),k=s.map(x=>({...x,Capacity_Rank:1+s.filter(y=>y['ac.AirlineID']===x['ac.AirlineID']&&y['ac.Capacity']>x['ac.Capacity']).length})),o=by(ren(k,{Airline_Name:'a.Name',Model:'ac.Model',Capacity:'ac.Capacity',Capacity_Rank:'Capacity_Rank'}),'Airline_Name','Capacity_Rank');return[
+S([4,5],'INNER JOIN',"Each aircraft with its airline name.",V('AIRCRAFT + AIRLINE',c,j)),
+S([2],'PARTITION BY',"Split the rows by airline without merging them as `GROUP BY` does. Every row is still there.",V("The partitions",c,gr(j,'a.Name'),'a.Name')),
+S([3],"ORDER BY inside","Inside each airline, sort from the largest capacity to the smallest.",V("Sorted",c,gr(s,'a.Name'),'ac.Capacity')),
+S([2,3],'RANK',"Number the rows, starting again from 1 for each airline. Equal capacities (180 and 180) share rank 2.",V("The rank",c+',Capacity_Rank',gr(k,'a.Name'),'Capacity_Rank')),
+S([1,6],'ORDER BY',"The final display order: airline name, then rank. 9 rows, 4 of them rank 1.",F('Airline_Name,Model,Capacity,Capacity_Rank',o))]},
+trap:"Without `PARTITION BY` there is one ranking for all aircraft. After a tie `RANK` skips a number (2, 2, 4), while `DENSE_RANK` does not (2, 2, 3)."},
+{p:2,tag:'Self join',q:'Find pairs of routes that are the return trip of each other, such as Cairo to Dubai and Dubai to Cairo. Show each pair once.',
+sql:`SELECT r1.RouteID AS Route_1, r2.RouteID AS Route_2, r1.Origin, r1.Destination
+FROM dbo.ROUTE r1
+INNER JOIN dbo.ROUTE r2 ON r2.Origin      = r1.Destination
+                       AND r2.Destination = r1.Origin
+                       AND r1.RouteID     < r2.RouteID;`,
+clue:[["a route with a route","same table twice: r1, r2"],["return trip","Origin = Destination, crossed"],["each pair once",'r1.RouteID < r2.RouteID']],
+st(){const a=P('r1','ROUTE'),b=P('r2','ROUTE'),j=a.flatMap(x=>b.filter(y=>y['r2.Origin']===x['r1.Destination']&&y['r2.Destination']===x['r1.Origin']).map(y=>({...x,...y}))),c='r1.RouteID,r1.Origin,r1.Destination,r2.RouteID,r2.Origin,r2.Destination',f=x=>x['r1.RouteID']<x['r2.RouteID'];return[
+S([2,3],"r1 and r2","Imagine two copies of `ROUTE`: one for the outbound route and one for the return.",V("r1 (outbound)",'r1.RouteID,r1.Origin,r1.Destination',a),V("r2 (return)",'r2.RouteID,r2.Origin,r2.Destination',b)),
+S([3,4],"Cross match","The return starts where the outbound ends, and ends where the outbound starts. That gives 6 rows, with each pair appearing twice.",V("The matches",c,j)),
+S([5],'r1 < r2',"Keep the copy with the smaller ID on the left: (1, 2) stays and (2, 1) is removed.",V("Without repeats",c,mark(j,f),'r1.RouteID,r2.RouteID')),
+S([1],'SELECT',"3 pairs.",F('Route_1,Route_2,Origin,Destination',ren(j.filter(f),{Route_1:'r1.RouteID',Route_2:'r2.RouteID',Origin:'r1.Origin',Destination:'r1.Destination'})))]},
+trap:"With `<>` instead of `<`, every pair would appear twice."},
+{p:2,tag:'JOIN + INTERSECT',q:'Show the IDs and models of the aircraft that have flown both domestic and international routes.',
+sql:`SELECT ac.AircraftID, ac.Model
+FROM dbo.AIRCRAFT ac
+INNER JOIN dbo.TRIP  t ON t.AircraftID = ac.AircraftID
+INNER JOIN dbo.ROUTE r ON r.RouteID    = t.RouteID
+WHERE r.Classification = 'Domestic'
+INTERSECT
+SELECT ac.AircraftID, ac.Model
+FROM dbo.AIRCRAFT ac
+INNER JOIN dbo.TRIP  t ON t.AircraftID = ac.AircraftID
+INNER JOIN dbo.ROUTE r ON r.RouteID    = t.RouteID
+WHERE r.Classification = 'International';`,
+clue:[["domestic","query 1"],["international","query 2"],["both",'INTERSECT']],
+st(){const j=by(J(TA(),P('r','ROUTE'),'t.RouteID','r.RouteID'),'ac.AircraftID'),c='ac.AircraftID,ac.Model,r.Classification',d=j.filter(x=>x['r.Classification']==='Domestic'),i=j.filter(x=>x['r.Classification']!=='Domestic'),has=(s,x)=>s.some(y=>y['ac.AircraftID']===x['ac.AircraftID']),k='ac.AircraftID,ac.Model';const o=G(d.filter(x=>has(i,x)),'ac.AircraftID').map(g=>({AircraftID:g[0]['ac.AircraftID'],Model:g[0]['ac.Model']}));return[
+S([2,3,4,8,9,10],'JOIN',"Go from the aircraft to its trips, then from each trip to the route type.",V('AIRCRAFT + TRIP + ROUTE',c,gr(j,'ac.AircraftID'),'r.Classification')),
+S([1,5],"Domestic query","First query: aircraft that have flown domestic routes.",V("Domestic",k,d)),
+S([7,11],"International query","Second query: the same code, but for international routes.",V("Domestic",k,d),V("International",k,i)),
+S([6],'INTERSECT',"Keep only what is in both lists.",V("Domestic",k,mark(d,x=>has(i,x))),V("International",k,mark(i,x=>has(d,x)))),
+S([1,6,7],"Result","3 aircraft, each shown once.",F('AircraftID,Model',o))]},
+trap:"`WHERE Classification = 'Domestic' AND Classification = 'International'` returns nothing, because one row has only one type."},
+{p:2,tag:'JOIN + HAVING + subquery',q:'Which airlines have an average price per passenger above the average of all trips?',
+sql:`SELECT a.Name, CAST(AVG(t.PricePerPassenger) AS DECIMAL(10,2)) AS Avg_Price
+FROM dbo.AIRLINE a
+INNER JOIN dbo.AIRCRAFT ac ON ac.AirlineID = a.AirlineID
+INNER JOIN dbo.TRIP     t  ON t.AircraftID = ac.AircraftID
+GROUP BY a.AirlineID, a.Name
+HAVING AVG(t.PricePerPassenger) >
+       (SELECT AVG(PricePerPassenger) FROM dbo.TRIP);`,
+clue:[["Average per airline",'GROUP BY + AVG'],["above",'HAVING'],["average of all trips",'Subquery']],
+st(){const j=by(J(TA(),P('a','AIRLINE'),'ac.AirlineID','a.AirlineID'),'a.AirlineID'),c='a.Name,ac.Model,t.PricePerPassenger',g=G(j,'a.Name').map(x=>({Name:x[0]['a.Name'],Avg_Price:d2(avg(x,'t.PricePerPassenger'))}));return[
+S([2,3,4],'JOIN',"Airline → its aircraft → their trips. `AIRCRAFT` is the bridge between the two.",V("The three tables",c,j)),
+S([5],'GROUP BY',"One group per airline.",V("The groups",c,gr(j,'a.Name'),'a.Name')),
+S([1],'AVG',"The average price of each airline on its own.",V("Average per airline",'Name,Avg_Price',g,'Avg_Price')),
+S([7],'Subquery',"And the overall average of all trips, as one number.",N("AVG of all trips",'5631.25')),
+S([6,7],'HAVING',"Compare each group's average with the overall average.",N("Overall average",'5631.25'),V("The comparison",'Name,Avg_Price',mark(g,x=>+x.Avg_Price>5631.25),'Avg_Price')),
+S([1],'SELECT',"Only 2 airlines.",F('Name,Avg_Price',g.filter(x=>+x.Avg_Price>5631.25)))]},
+trap:"The overall average is not the average of the airline averages, because each airline has a different number of trips."},
+{p:2,tag:'LEFT JOIN + COUNT DISTINCT + CASE',q:'Show one line for every airline: name, contact person, number of employees, number of aircraft and size. The size is ‘No fleet’ for 0 aircraft, ‘Small’ for 1 or 2, and ‘Large’ for 3 or more.',
+sql:`SELECT  a.Name, a.ContactPerson,
+        COUNT(DISTINCT e.EmployeeID)  AS Employees_Count,
+        COUNT(DISTINCT ac.AircraftID) AS Aircraft_Count,
+        CASE
+            WHEN COUNT(DISTINCT ac.AircraftID) = 0 THEN 'No fleet'
+            WHEN COUNT(DISTINCT ac.AircraftID) <= 2 THEN 'Small'
+            ELSE 'Large'
+        END AS Fleet_Size
+FROM dbo.AIRLINE a
+LEFT JOIN dbo.EMPLOYEE e  ON e.AirlineID  = a.AirlineID
+LEFT JOIN dbo.AIRCRAFT ac ON ac.AirlineID = a.AirlineID
+GROUP BY a.AirlineID, a.Name, a.ContactPerson;`,
+clue:[["every airline","LEFT JOIN twice"],["two counts from two tables",'COUNT(DISTINCT ...)'],["Size",'CASE']],
+st(){const j=J(J(P('a','AIRLINE'),P('e','EMPLOYEE'),'a.AirlineID','e.AirlineID',1),P('ac','AIRCRAFT'),'a.AirlineID','ac.AirlineID',1),u=(g,k)=>new Set(g.map(x=>x[k]).filter(x=>x!=null)).size,nn=(g,k)=>g.filter(x=>x[k]!=null).length,g=G(j,'a.AirlineID').map(x=>{const n=u(x,'ac.AircraftID');return{Name:x[0]['a.Name'],ContactPerson:x[0]['a.ContactPerson'],Employees_Count:u(x,'e.EmployeeID'),Aircraft_Count:n,Fleet_Size:n===0?'No fleet':n<=2?'Small':'Large','COUNT(e)':nn(x,'e.EmployeeID'),'COUNT(ac)':nn(x,'ac.AircraftID')}});return[
+S([9,10],"LEFT JOIN EMPLOYEE","Every airline must appear, so use `LEFT JOIN`.",V('AIRLINE + EMPLOYEE','a.Name,e.EmployeeID,e.Name',J(P('a','AIRLINE'),P('e','EMPLOYEE'),'a.AirlineID','e.AirlineID',1))),
+S([11],"LEFT JOIN AIRCRAFT","Here is the catch: each employee is repeated for each aircraft. This is Lotus alone: 5 employees × 3 aircraft = 15 rows.",V("Lotus Airlines only",'a.Name,e.EmployeeID,e.Name,ac.AircraftID,ac.Model',gr(j.filter(x=>x['a.AirlineID']===1),'e.EmployeeID'),'e.EmployeeID')),
+S([2,3,12],'COUNT DISTINCT',"`DISTINCT` counts each ID once. Compare the counts with and without it.",V("With and without DISTINCT",'Name,Employees_Count,Aircraft_Count,COUNT(e),COUNT(ac)',g,'Employees_Count,Aircraft_Count')),
+S([4,5,6,7,8],'CASE',"Conditions are read in order and the first true one wins. That is why `= 0` comes before `<= 2`.",V("Size",'Name,Aircraft_Count,Fleet_Size',g,'Aircraft_Count,Fleet_Size')),
+S([1],'SELECT',"5 rows: 2 Large, 2 Small, 1 No fleet.",F('Name,ContactPerson,Employees_Count,Aircraft_Count,Fleet_Size',g))]},
+trap:"Without `DISTINCT`, Lotus would show 15 employees and 15 aircraft."},
+{p:2,tag:'JOIN + correlated subquery',q:'Show the aircraft whose capacity is above the average of their own airline, with the airline name.',
+sql:`SELECT a.Name AS Airline_Name, ac.Model, ac.Capacity
+FROM dbo.AIRCRAFT ac
+INNER JOIN dbo.AIRLINE a ON a.AirlineID = ac.AirlineID
+WHERE ac.Capacity > (SELECT AVG(ac2.Capacity * 1.0)
+                     FROM dbo.AIRCRAFT ac2
+                     WHERE ac2.AirlineID = ac.AirlineID);`,
+clue:[["average of their own airline",'Correlated subquery'],["above",'WHERE >']],
+st(){const j=AA(),c='a.Name,ac.Model,ac.Capacity',m=x=>avg(j.filter(y=>y['ac.AirlineID']===x['ac.AirlineID']),'ac.Capacity'),k=j.map(x=>({...x,Airline_Avg:d2(m(x))})),f=x=>x['ac.Capacity']>m(x),l=base('AIRCRAFT');return[
+S([2,3],'INNER JOIN',"Each aircraft with its airline name.",V('AIRCRAFT + AIRLINE','ac.AirlineID,'+c,j)),
+S([4,5,6],"First aircraft","Take aircraft 1, from Lotus. The inner query uses its airline ID and averages only that airline's aircraft: (350 + 290 + 160) ÷ 3.",V("ac2 when ac.AirlineID = 1",AC,mark(l,x=>x.AirlineID===1),'AirlineID'),N("Lotus average",'266.67')),
+S([4,5,6],"every aircraft","The same calculation repeats for each row using its own airline, as if there were an extra column holding the average.",V("Own-airline average for each aircraft",c+',Airline_Avg',gr(k,'a.Name'),'Airline_Avg')),
+S([4],'WHERE',"Is the aircraft's capacity greater than the average beside it?",V("The comparison",c+',Airline_Avg',mark(k,f),'ac.Capacity,Airline_Avg')),
+S([1],'SELECT',"4 aircraft.",F('Airline_Name,Model,Capacity',ren(j.filter(f),{Airline_Name:'a.Name',Model:'ac.Model',Capacity:'ac.Capacity'})))]},
+trap:"`WHERE ac2.AirlineID = ac.AirlineID` is the line that links the inner query to the outer one. Without it you compare with the average of all aircraft. `* 1.0` keeps the decimals."},
+{p:3,tag:'WHERE + ORDER BY',q:'List the origin, destination and distance of all domestic routes, shortest first.',
+sql:`SELECT Origin, Destination, Distance
+FROM dbo.ROUTE
+WHERE Classification = 'Domestic'
+ORDER BY Distance;`,
+clue:[["domestic",'WHERE'],["shortest first","ORDER BY (ascending)"]],
+st(){const r=base('ROUTE'),w=r.filter(x=>x.Classification==='Domestic');return[
+S([2],'FROM',"Everything is in one table.",V('ROUTE',RT,r)),
+S([3],'WHERE',"Keep only Domestic.",V("After the filter",RT,mark(r,x=>x.Classification==='Domestic'),'Classification')),
+S([1],'SELECT',"Take 3 columns.",V("Requested columns",'Origin,Destination,Distance',w)),
+S([4],'ORDER BY',"The default order is smallest to largest (`ASC`), so we do not need to write it.",F('Origin,Destination,Distance',by(w,'Distance')))]},
+trap:"You can filter by `Classification` without showing it in the SELECT."},
+{p:3,tag:'IN',q:'List the name and position of the employees who are engineers or accountants.',
+sql:`SELECT Name, Position
+FROM dbo.EMPLOYEE
+WHERE Position IN (N'Engineer', N'Accountant');`,
+clue:[["engineers or accountants",'IN (..., ...)']],
+st(){const e=base('EMPLOYEE'),f=x=>['Engineer','Accountant'].includes(x.Position);return[
+S([2],'FROM',"Start with 14 employees.",V('EMPLOYEE','EmployeeID,Name,Position',e)),
+S([3],'WHERE IN',"Is the position in the list (Engineer or Accountant)? If yes, the row stays.",V("After the filter",'EmployeeID,Name,Position',mark(e,f),'Position')),
+S([1],'SELECT',"8 employees.",F('Name,Position',e.filter(f)))]},
+trap:"`IN` is short for `OR`. Even if a question says \"engineers and accountants\", the code needs `OR`, not `AND`."},
+{p:3,tag:'DISTINCT',q:'List the aircraft models in the database, each model once.',
+sql:`SELECT DISTINCT Model
+FROM dbo.AIRCRAFT;`,
+clue:[["each pair once",'DISTINCT']],
+st(){const a=base('AIRCRAFT'),s=by(a,'Model'),o=G(s,'Model').map(g=>({Model:g[0].Model}));return[
+S([2],'FROM',"9 aircraft, with some models repeated.",V('AIRCRAFT','AircraftID,Model',a,'Model')),
+S([1],'SELECT Model',"Take the model column only. Still 9 rows.",V('Model','Model',s)),
+S([1],'DISTINCT',"Only one copy of each repeated value stays.",V("Removing repeats",'Model',s.map((x,i)=>({...x,_c:i&&s[i-1].Model===x.Model?'drop':'keep'})))),
+S([1],"Result","7 models.",F('Model',o))]},
+trap:"`DISTINCT` looks at the whole row. `DISTINCT AircraftID, Model` would return all 9 rows again."},
+{p:3,tag:'TOP + ORDER BY',q:'Show the origin, destination and distance of the 3 longest routes.',
+sql:`SELECT TOP (3) Origin, Destination, Distance
+FROM dbo.ROUTE
+ORDER BY Distance DESC;`,
+clue:[["longest",'ORDER BY DESC'],["3 routes",'TOP (3)']],
+st(){const r=base('ROUTE'),s=by(r,'-Distance'),c='Origin,Destination,Distance';return[
+S([2],'FROM',"The 11 routes in their normal order.",V('ROUTE',c,r)),
+S([3],'ORDER BY',"Sort from longest to shortest.",V("Sorted",c,s,'Distance')),
+S([1],'TOP (3)',"Take the first 3 rows after sorting.",V("First 3",c,s.map((x,i)=>({...x,_c:i<3?'keep':'drop'})))),
+S([1,2,3],"Result","New York is first.",F(c,s.slice(0,3)))]},
+trap:"`TOP` without `ORDER BY` returns any 3 rows, not the longest."},
+{p:3,tag:'Aggregate functions',q:'In one row, show the number of trips and the average, highest and lowest price per passenger.',
+sql:`SELECT  COUNT(*) AS Trips_Count,
+        CAST(AVG(PricePerPassenger) AS DECIMAL(10,2)) AS Avg_Price,
+        MAX(PricePerPassenger) AS Highest_Price,
+        MIN(PricePerPassenger) AS Lowest_Price
+FROM dbo.TRIP;`,
+clue:[["number of",'COUNT(*)'],["average",'AVG'],["highest / lowest",'MAX / MIN'],["in one row","no GROUP BY"]],
+st(){const t=base('TRIP'),c='AircraftID,RouteID,PricePerPassenger';return[
+S([5],'FROM',"There is no `GROUP BY`, so the whole table is one group.",V('TRIP',c,t,'PricePerPassenger')),
+S([1],'COUNT(*)',"Count the rows.",N('COUNT(*)','16')),
+S([2],'AVG',"The prices add up to 90100, and 90100 ÷ 16 is the average. `CAST` gives it two decimals.",N('SUM','90100'),N('AVG','5631.25')),
+S([3,4],'MAX / MIN',"The highest price and the lowest price.",V('TRIP',c,t.map(x=>({...x,_c:[18000,1000].includes(x.PricePerPassenger)?'hit':''}))),N('MAX','18000'),N('MIN','1000')),
+S([1,2,3,4],'SELECT',"The 16 rows are summarized into one.",F('Trips_Count,Avg_Price,Highest_Price,Lowest_Price',[{Trips_Count:16,Avg_Price:d2(avg(t,'PricePerPassenger')),Highest_Price:18000,Lowest_Price:1000}]))]},
+trap:"Adding a normal column such as `RouteID` beside these gives an error, unless you `GROUP BY` it."},
+{p:3,tag:'COUNT + GROUP BY',q:'Show each position with the number of employees in it.',
+sql:`SELECT Position, COUNT(*) AS Employees_Count
+FROM dbo.EMPLOYEE
+GROUP BY Position;`,
+clue:[["each position",'GROUP BY Position'],["number of",'COUNT(*)']],
+st(){const e=base('EMPLOYEE'),c='EmployeeID,Name,Position',s=by(e,'Position'),o=G(s,'Position').map(g=>({Position:g[0].Position,Employees_Count:g.length}));return[
+S([2],'FROM',"14 employees.",V('EMPLOYEE',c,e)),
+S([3],'GROUP BY',"Put employees with the same position together.",V("The groups",c,gr(s,'Position'),'Position')),
+S([1],'COUNT(*)',"Each group becomes one row with its count. 4 rows that add up to 14.",F('Position,Employees_Count',o))]},
+trap:"Every column in the SELECT must be either in `GROUP BY` or inside a function such as `COUNT`."},
+{p:3,tag:'INNER JOIN',q:"Show each aircraft's ID and model with the name of the airline that owns it.",
+sql:`SELECT ac.AircraftID, ac.Model, a.Name AS Airline_Name
+FROM dbo.AIRCRAFT ac
+INNER JOIN dbo.AIRLINE a ON a.AirlineID = ac.AirlineID;`,
+clue:[["aircraft",'AIRCRAFT'],["airline name",'AIRLINE'],["shared column",'AirlineID']],
+st(){const j=AA();return[
+S([2,3],"The two tables","The model is in one table and the name is in another. The column they share is `AirlineID`.",V('AIRCRAFT',AC,base('AIRCRAFT'),'AirlineID'),V('AIRLINE',AL,base('AIRLINE'),'AirlineID')),
+S([3],'ON',"For each aircraft, find the airline with the same ID and place it beside the aircraft.",V("After JOIN",'ac.AircraftID,ac.Model,ac.AirlineID,a.AirlineID,a.Name',j,'ac.AirlineID,a.AirlineID')),
+S([1],'SELECT',"Take 3 columns: 9 rows.",F('AircraftID,Model,Airline_Name',ren(j,{AircraftID:'ac.AircraftID',Model:'ac.Model',Airline_Name:'a.Name'})))]},
+trap:"Blue Horizon has no aircraft, so `INNER JOIN` does not show it. That is correct here, because the question is about aircraft."},
+{p:3,tag:'INNER JOIN + LIKE + BETWEEN + ORDER BY',q:'Show the Boeing aircraft with 150 to 300 seats and the name of their airline, largest first.',
+sql:`SELECT ac.Model, ac.Capacity, a.Name AS Airline_Name
+FROM dbo.AIRCRAFT ac
+INNER JOIN dbo.AIRLINE a ON a.AirlineID = ac.AirlineID
+WHERE ac.Model LIKE N'Boeing%'
+  AND ac.Capacity BETWEEN 150 AND 300
+ORDER BY ac.Capacity DESC;`,
+clue:[['Boeing',"LIKE 'Boeing%'"],["150 to 300",'BETWEEN'],["largest first",'ORDER BY DESC']],
+st(){const j=AA(),c='ac.Model,ac.Capacity,a.Name',b=x=>x['ac.Model'].startsWith('Boeing'),m=x=>x['ac.Capacity']>=150&&x['ac.Capacity']<=300,w=j.filter(b);return[
+S([2,3],'INNER JOIN',"The aircraft with their airline names.",V('AIRCRAFT + AIRLINE',c,j)),
+S([4],'LIKE',"`Boeing%` means it starts with Boeing, followed by anything.",V("The model",c,mark(j,b),'ac.Model')),
+S([5],'BETWEEN',"Check the capacity of the rows that are left. The 777 has 350 seats, so it is removed.",V("The capacity",c,mark(w,m),'ac.Capacity')),
+S([1,6],'ORDER BY',"3 aircraft, the largest with 290 seats.",F('Model,Capacity,Airline_Name',ren(by(w.filter(m),'-ac.Capacity'),{Model:'ac.Model',Capacity:'ac.Capacity',Airline_Name:'a.Name'})))]},
+trap:"`BETWEEN` includes both ends: 150 and 300 are accepted. The smaller number must come first."},
+{p:3,tag:'CONCAT + JOIN',q:'Show each employee’s name, full birthday in one column such as 12/3/1980, and airline name, oldest first.',
+sql:`SELECT  e.Name,
+        CONCAT(e.BirthDay, '/', e.BirthMonth, '/', e.BirthYear) AS Birth_Date,
+        a.Name AS Airline_Name
+FROM dbo.EMPLOYEE e
+INNER JOIN dbo.AIRLINE a ON a.AirlineID = e.AirlineID
+ORDER BY e.BirthYear, e.BirthMonth, e.BirthDay;`,
+clue:[["in one column",'CONCAT'],["airline name",'JOIN'],["oldest first","ORDER BY year, month, day"]],
+st(){const j=J(P('e','EMPLOYEE'),P('a','AIRLINE'),'e.AirlineID','a.AirlineID').map(x=>({...x,Birth_Date:[x['e.BirthDay'],x['e.BirthMonth'],x['e.BirthYear']].join('/')})),s=by(j,'e.BirthYear','e.BirthMonth','e.BirthDay'),c='e.BirthDay,e.BirthMonth,e.BirthYear';return[
+S([4,5],'INNER JOIN',"Each employee with their airline.",V('EMPLOYEE + AIRLINE','e.Name,'+c+',a.Name',j)),
+S([2],'CONCAT',"Glue the day, month and year together with `/` between them.",V("The date column",'e.Name,'+c+',Birth_Date',j,'Birth_Date')),
+S([6],'ORDER BY',"Oldest means the smallest birth year. Sort by the original columns: year, then month, then day.",V("Sorted",'e.Name,'+c+',Birth_Date',s,'e.BirthYear')),
+S([1,2,3],'SELECT',"14 employees, Nadia Kamal first.",F('Name,Birth_Date,Airline_Name',ren(s,{Name:'e.Name',Birth_Date:'Birth_Date',Airline_Name:'a.Name'})))]},
+trap:"Sorting by `Birth_Date` would sort it as text: \"11/3/1987\" would come before \"9/12/1975\", because the character 1 comes before 9."},
+{p:3,tag:'TOP WITH TIES + JOIN',q:'Show the largest aircraft in the database with the airline name. Keep any ties.',
+sql:`SELECT TOP (1) WITH TIES ac.Model, ac.Capacity, a.Name AS Airline_Name
+FROM dbo.AIRCRAFT ac
+INNER JOIN dbo.AIRLINE a ON a.AirlineID = ac.AirlineID
+ORDER BY ac.Capacity DESC;`,
+clue:[["largest",'TOP (1) + ORDER BY DESC'],["keep any ties",'WITH TIES']],
+st(){const j=AA(),s=by(j,'-ac.Capacity'),c='ac.Model,ac.Capacity,a.Name';return[
+S([2,3],'INNER JOIN',"The aircraft with their airlines.",V('AIRCRAFT + AIRLINE',c,j)),
+S([4],'ORDER BY',"Largest to smallest. The first two rows both have 350 seats.",V("Sorted",c,s,'ac.Capacity')),
+S([1],'TOP (1)',"`TOP (1)` alone takes one row and loses the other.",V("Without WITH TIES",c,s.map((x,i)=>({...x,_c:i?'drop':'keep'})))),
+S([1],'WITH TIES',"`WITH TIES` also takes any row whose value equals the last row taken.",V("With WITH TIES",c,mark(s,x=>x['ac.Capacity']===350),'ac.Capacity')),
+S([1],'SELECT',"2 aircraft, each with 350 seats.",F('Model,Capacity,Airline_Name',ren(s.slice(0,2),{Model:'ac.Model',Capacity:'ac.Capacity',Airline_Name:'a.Name'})))]},
+trap:"`WITH TIES` does not work without `ORDER BY`, because the sort column is what decides a tie."},
+{p:3,tag:'JOIN + IS NULL',q:'Show the aircraft model, origin and destination of the trips that have not arrived yet.',
+sql:`SELECT ac.Model, r.Origin, r.Destination
+FROM dbo.TRIP t
+INNER JOIN dbo.AIRCRAFT ac ON ac.AircraftID = t.AircraftID
+INNER JOIN dbo.ROUTE    r  ON r.RouteID     = t.RouteID
+WHERE t.ArrivalDateTime IS NULL;`,
+clue:[["model",'JOIN AIRCRAFT'],["origin and destination",'JOIN ROUTE'],["not arrived yet",'ArrivalDateTime IS NULL']],
+st(){const a=TA(),j=J(a,P('r','ROUTE'),'t.RouteID','r.RouteID'),c='ac.Model,r.Origin,r.Destination,t.ArrivalDateTime',f=x=>x['t.ArrivalDateTime']==null;return[
+S([2],'FROM',"An empty arrival time means the trip has not arrived yet.",V('TRIP','AircraftID,RouteID,DepartureDateTime,ArrivalDateTime',base('TRIP'),'ArrivalDateTime')),
+S([3],'JOIN AIRCRAFT',"Get the model.",V('+ AIRCRAFT','t.AircraftID,t.RouteID,t.ArrivalDateTime,ac.Model',a,'ac.Model')),
+S([4],'JOIN ROUTE',"Get the two cities.",V('+ ROUTE',c,j,'r.Origin,r.Destination')),
+S([5],'WHERE',"Keep the rows whose arrival is NULL.",V("After the filter",c,mark(j,f),'t.ArrivalDateTime')),
+S([1],'SELECT',"2 trips.",F('Model,Origin,Destination',ren(j.filter(f),{Model:'ac.Model',Origin:'r.Origin',Destination:'r.Destination'})))]},
+trap:"Use `IS NULL`, not `= NULL`. NULL is not zero and not empty text. It means \"unknown\"."},
+{p:3,tag:'JOIN + WHERE + ORDER BY',q:'For trips on international routes, show the aircraft model, origin, destination and price, highest price first.',
+sql:`SELECT ac.Model, r.Origin, r.Destination, t.PricePerPassenger
+FROM dbo.TRIP t
+INNER JOIN dbo.AIRCRAFT ac ON ac.AircraftID = t.AircraftID
+INNER JOIN dbo.ROUTE    r  ON r.RouteID     = t.RouteID
+WHERE r.Classification = 'International'
+ORDER BY t.PricePerPassenger DESC;`,
+clue:[["3 tables",'2 JOIN'],["international",'WHERE'],["highest price first",'ORDER BY DESC']],
+st(){const a=TA(),j=J(a,P('r','ROUTE'),'t.RouteID','r.RouteID'),c='ac.Model,r.Origin,r.Destination,r.Classification,t.PricePerPassenger',f=x=>x['r.Classification']==='International',w=j.filter(f);return[
+S([2,3],'JOIN AIRCRAFT',"Each trip with its aircraft model.",V('TRIP + AIRCRAFT','t.AircraftID,t.RouteID,t.PricePerPassenger,ac.Model',a,'ac.Model')),
+S([4],'JOIN ROUTE',"Add the cities and the route type.",V('+ ROUTE',c,j)),
+S([5],'WHERE',"Keep only International: 9 of 16.",V("After the filter",c,mark(j,f),'r.Classification')),
+S([1,6],'ORDER BY',"Highest price to lowest, starting at 18000.",F('Model,Origin,Destination,PricePerPassenger',ren(by(w,'-t.PricePerPassenger'),{Model:'ac.Model',Origin:'r.Origin',Destination:'r.Destination',PricePerPassenger:'t.PricePerPassenger'})))]},
+trap:"To connect several tables, you need one JOIN fewer than the number of tables: 3 tables, 2 JOINs."},
+{p:3,tag:'INSERT, UPDATE and DELETE',q:'a) Add a domestic route from Cairo to Aswan, 680 km. b) Change the contact person of airline 1 to Hany Fawzy. c) Delete the qualification ‘First Aid’ from employee 3.',
+sql:`-- a)
+INSERT INTO dbo.ROUTE (Origin, Destination, Distance, Classification)
+VALUES (N'Cairo', N'Aswan', 680, 'Domestic');
+-- b)
+UPDATE dbo.AIRLINE
+SET ContactPerson = N'Hany Fawzy'
+WHERE AirlineID = 1;
+-- c)
+DELETE FROM dbo.EMPLOYEE_QUALIFICATION
+WHERE EmployeeID = 3 AND Qualification = N'First Aid';`,
+clue:[["add",'INSERT INTO'],["change",'UPDATE ... SET'],["delete",'DELETE FROM']],
+st(){const a=base('AIRLINE'),q=base('EMPLOYEE_QUALIFICATION'),c='AirlineID,Name,ContactPerson',k='EmployeeID,Qualification',f=x=>x.EmployeeID===3&&x.Qualification==='First Aid';return[
+S([2,3],'INSERT',"List the columns, then the values in the same order. `RouteID` is left out because it is numbered automatically.",{...V("ROUTE after the insert",RT,[...base('ROUTE'),{RouteID:12,Origin:'Cairo',Destination:'Aswan',Distance:680,Classification:'Domestic',_c:'hit'}]),fin:1}),
+S([7],"UPDATE: which row?","Choose the row first with `WHERE`: airline 1 only.",V("Before the update",c,a.map(x=>({...x,_c:x.AirlineID===1?'hit':''})),'AirlineID')),
+S([5,6,7],"UPDATE: what changes?","`SET` changes the value in that row only.",{...V("AIRLINE after the update",c,a.map(x=>x.AirlineID===1?{...x,ContactPerson:'Hany Fawzy',_c:'hit'}:x),'ContactPerson'),fin:1}),
+S([10],"DELETE: which row?","Both conditions are needed: employee 3 has another qualification, and employee 12 also has First Aid.",V("The row to delete",k,q.map(x=>({...x,_c:f(x)?'drop':''})))),
+S([9,10],'DELETE',"One row is deleted and the rest stay as they were.",{...V("EMPLOYEE_QUALIFICATION after the delete",k,q.filter(x=>!f(x))),fin:1})]},
+trap:"Without `WHERE`, the whole table is changed or deleted. Write a `SELECT` with the same condition first and check the rows. Run this question only once."}
+];
+// ---------- rendering ----------
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const tx=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+let cur=0,step=0,all=false,done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem('airsql-done')||'[]'))}catch{}
+const view=v=>{if(v.num)return`<div class="num"><b>${esc(v.num)}</b><span>${esc(v.name)}</span></div>`;
+const pre=[...new Set(v.cols.map(c=>c.includes('.')?c.split('.')[0]:''))].filter(Boolean),kept=v.rows.filter(r=>r._c!=='drop').length,n=v.rows.length;
+return`<div class="view ${v.fin?'fin':''}"><div class="cap"><span>${esc(v.name)}</span><small>${kept<n?`${kept} of ${n} rows stay`:`${n} row${n===1?'':'s'}`}</small></div><div class="scroll" tabindex="0"><table><thead><tr>${v.cols.map(c=>{const i=c.includes('.')?pre.indexOf(c.split('.')[0])+1:0;return`<th class="s${i} ${v.hl?.includes(c)?'hl':''}">${esc(c)}</th>`}).join('')}</tr></thead><tbody>${v.rows.map(r=>`<tr class="${r._c||''} ${r._g?'g1':''} ${r._n?'ng':''}">${v.cols.map(c=>`<td class="${v.hl?.includes(c)?'hl':''}">${r[c]==null?'<i class="nul">NULL</i>':esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`};
+const code=(q,on)=>`<pre tabindex="0">${q.sql.split('\n').map((l,i)=>`<div class="${on.includes(i+1)?'on':''}">${esc(l)||' '}</div>`).join('')}</pre>`;
+const trap=q=>`<p class="trap"><b>Watch out:</b> ${tx(q.trap)}</p>`;
+const seats=()=>{$('seats').innerHTML=[1,2,3].map(p=>`<div><b>Part ${p}</b>${Q.map((q,i)=>q.p===p?`<button data-q="${i}" class="${done.has(i)?'done':''}" aria-current="${i===cur}" aria-label="Question ${i+1}" title="${esc(q.tag)}">${i+1}</button>`:'').join('')}</div>`).join('')};
+const ask=()=>{const q=Q[cur];$('ask').innerHTML=`<span class="tag">${esc(q.tag)}</span><h2>Q${cur+1}. ${esc(q.q)}</h2><div class="clues"><b>From the question to the code:</b>${q.clue.map(([a,b])=>`<span>${esc(a)} → <code>${esc(b)}</code></span>`).join('')}</div>`};
+const draw=()=>{const q=Q[cur],st=q.st(),s=st[step],last=step===st.length-1;
+if(last&&!done.has(cur)){done.add(cur);try{localStorage.setItem('airsql-done',JSON.stringify([...done]))}catch{}seats()}
+if(all){$('stage').innerHTML=`<div class="ctl" style="margin:0 0 16px"><button data-a="all">Back to one step at a time</button></div><div class="all">${st.map((s,i)=>`<div class="one"><div><div class="say" style="margin:0 0 12px"><h3>${i+1}. <span>${esc(s.t)}</span></h3><p>${tx(s.x)}</p></div>${code(q,s.on)}</div><div class="views">${s.v.map(view).join('')}</div></div>`).join('')}</div>${trap(q)}`;return}
+$('stage').innerHTML=`<ol class="path">${st.map((x,i)=>`<li class="${i<step?'past':i===step?'now':''}"><button data-s="${i}" aria-label="Step ${i+1}: ${esc(x.t)}"><i data-n="${i+1}"></i><span>${esc(x.t)}</span></button></li>`).join('')}</ol>
+<div class="work"><div class="side">${code(q,s.on)}<div class="say"><h3>Step ${step+1} of ${st.length}: <span>${esc(s.t)}</span></h3><p>${tx(s.x)}</p></div>
+<div class="ctl"><button data-a="prev" id="prev" ${step?'':'disabled'}>Back</button><button class="go" data-a="next" id="next" ${last&&cur===29?'disabled':''}>${last?(cur<29?'Next question':'All questions done'):'Next'}</button><button data-a="all">Show all steps</button></div></div>
+<div><div class="views">${s.v.map(view).join('')}</div>${last?trap(q):''}</div></div>`};
+const open_=(i,keep)=>{cur=i;step=0;seats();ask();draw();if(!keep)$('ask').scrollIntoView({block:'start'})};
+const go=i=>{if(location.hash===`#q${i+1}`)open_(i);else location.hash=`q${i+1}`};
+const act=a=>{const n=Q[cur].st().length;if(a==='all')all=!all;else if(a==='next'){if(step<n-1)step++;else{if(cur<29)go(cur+1);return}}else if(step)step--;draw();$(a)?.focus({preventScroll:true})};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q)go(+b.dataset.q);else if(b.dataset.s){step=+b.dataset.s;draw()}else if(b.dataset.a)act(b.dataset.a);else if(b.dataset.t)tab(b.dataset.t)});
+document.addEventListener('keydown',e=>{if(all||e.target.closest('.scroll,pre'))return;if(e.key==='ArrowRight')act('next');if(e.key==='ArrowLeft')act('prev')});
+const tab=n=>{$('tabs').innerHTML=Object.keys(D).map(k=>`<button data-t="${k}" aria-pressed="${k===n}">${k}</button>`).join('');$('tbl').innerHTML=view(V(n,Object.keys(D[n][0]).join(),D[n]))};
+const fromHash=()=>{const m=/^#q(\d+)$/.exec(location.hash),i=m?+m[1]-1:0;return i>=0&&i<30?i:0};
+addEventListener('hashchange',()=>open_(fromHash()));
+tab('AIRLINE');open_(fromHash(),true);
+window.__t={D,Q};
+}
+</script>
+</body>
+</html>
